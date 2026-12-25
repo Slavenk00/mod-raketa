@@ -83,7 +83,6 @@ public class DirtRocketEntity extends Entity {
         return false;
     }
 
-    @Override
     public boolean isCollidable() {
         return false;
     }
