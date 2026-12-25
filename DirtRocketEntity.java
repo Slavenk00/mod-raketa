@@ -93,7 +93,8 @@ public class DirtRocketEntity extends Entity {
         this.startY = view.getDouble("StartY", this.getY());
         this.blocks.clear();
 
-        view.getListReadView("Blocks").ifPresent(listView -> {
+        ReadView.ListReadView listView = view.getListReadView("Blocks");
+        if (listView != null) {
             for (ReadView entry : listView) {
                 int x = entry.getInt("x", 0);
                 int y = entry.getInt("y", 0);
@@ -104,7 +105,7 @@ public class DirtRocketEntity extends Entity {
                         this.blocks.put(rel, state)
                 );
             }
-        });
+        }
     }
 
     @Override
