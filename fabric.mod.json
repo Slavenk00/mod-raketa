@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "id": "raketa",
+  "version": "${version}",
+  "name": "Raketa",
+  "description": "Поджигай земляную конструкцию огнивом — и она взлетает на 30 блоков со звуком взрыва без урона и разрушений.",
+  "authors": [
+    "Author"
+  ],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.example.raketa.RaketaMod"
+    ],
+    "client": [
+      "com.example.raketa.client.RaketaClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
