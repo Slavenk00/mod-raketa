@@ -5,14 +5,12 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.data.DataTracker;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.nbt.NbtList;
-import net.minecraft.nbt.NbtHelper;
 import net.minecraft.particle.ParticleTypes;
-import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.storage.ReadView;
+import net.minecraft.storage.WriteView;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -58,12 +56,21 @@ public class DirtRocketEntity extends Entity {
         double nextY = pos.y + ASCENT_SPEED;
         this.setPosition(pos.x, nextY, pos.z);
 
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
+        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
             serverWorld.spawnParticles(ParticleTypes.SMOKE, pos.x, pos.y - 0.2, pos.z, 2, 0.2, 0.1, 0.2, 0.01);
 
             if (nextY - this.startY >= TARGET_HEIGHT) {
                 // Финальный эффект и звук взрыва ТНТ без урона и разрушений
-                serverWorld.playSound(null, pos.x, nextY, pos.z, SoundEvents.ENTITY_GENERIC_EXPLODE.value(), SoundCategory.BLOCKS, 1.5f, 1.0f);
+                serverWorld.playSound(
+                        null,
+                        pos.x,
+                        nextY,
+                        pos.z,
+                        SoundEvents.ENTITY_GENERIC_EXPLODE.value(),
+                        SoundCategory.BLOCKS,
+                        1.5f,
+                        1.0f
+                );
                 serverWorld.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, pos.x, nextY, pos.z, 2, 0.5, 0.5, 0.5, 0);
                 serverWorld.spawnParticles(ParticleTypes.CLOUD, pos.x, nextY, pos.z, 20, 0.8, 0.8, 0.8, 0.05);
                 this.discard();
@@ -82,35 +89,36 @@ public class DirtRocketEntity extends Entity {
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.startY = nbt.getDouble("StartY");
+    protected void readCustomData(ReadView view) {
+        this.startY = view.getDouble("StartY", this.getY());
         this.blocks.clear();
-        if (nbt.contains("Blocks")) {
-            NbtList list = nbt.getListOrEmpty("Blocks");
-            for (int i = 0; i < list.size(); i++) {
-                NbtCompound entry = list.getCompound(i);
-                BlockPos rel = new BlockPos(entry.getInt("x"), entry.getInt("y"), entry.getInt("z"));
-                BlockState state = NbtHelper.toBlockState(
-                        this.getWorld().createCommandRegistryWrapper(RegistryKeys.BLOCK),
-                        entry.getCompound("state")
+
+        view.getListReadView("Blocks").ifPresent(listView -> {
+            for (ReadView entry : listView) {
+                int x = entry.getInt("x", 0);
+                int y = entry.getInt("y", 0);
+                int z = entry.getInt("z", 0);
+                BlockPos rel = new BlockPos(x, y, z);
+
+                entry.read("state", BlockState.CODEC).ifPresent(state ->
+                        this.blocks.put(rel, state)
                 );
-                this.blocks.put(rel, state);
             }
-        }
+        });
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
-        nbt.putDouble("StartY", this.startY);
-        NbtList list = new NbtList();
-        for (Map.Entry<BlockPos, BlockState> e : this.blocks.entrySet()) {
-            NbtCompound entry = new NbtCompound();
-            entry.putInt("x", e.getKey().getX());
-            entry.putInt("y", e.getKey().getY());
-            entry.putInt("z", e.getKey().getZ());
-            entry.put("state", NbtHelper.fromBlockState(e.getValue()));
-            list.add(entry);
+    protected void writeCustomData(WriteView view) {
+        view.putDouble("StartY", this.startY);
+
+        WriteView.ListView listView = view.getList("Blocks");
+        for (Map.Entry<BlockPos, BlockState> entry : this.blocks.entrySet()) {
+            WriteView item = listView.add();
+            BlockPos pos = entry.getKey();
+            item.putInt("x", pos.getX());
+            item.putInt("y", pos.getY());
+            item.putInt("z", pos.getZ());
+            item.put("state", BlockState.CODEC, entry.getValue());
         }
-        nbt.put("Blocks", list);
     }
 }
