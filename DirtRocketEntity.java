@@ -87,7 +87,6 @@ public class DirtRocketEntity extends Entity {
         return false;
     }
 
-    @Override
     protected void readCustomData(ReadView view) {
         this.startY = view.getDouble("StartY", this.getY());
         this.blocks.clear();
