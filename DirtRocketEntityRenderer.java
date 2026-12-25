@@ -50,7 +50,6 @@ public class DirtRocketEntityRenderer extends EntityRenderer<DirtRocketEntity, D
             }
         }
         matrices.pop();
-        super.render(state, matrices, vertexConsumers, light);
     }
 
     public static class RocketRenderState extends EntityRenderState {
