@@ -86,7 +86,7 @@ public class DirtRocketEntity extends Entity {
         this.startY = nbt.getDouble("StartY");
         this.blocks.clear();
         if (nbt.contains("Blocks")) {
-            NbtList list = nbt.getList("Blocks", 10);
+            NbtList list = nbt.getListOrEmpty("Blocks");
             for (int i = 0; i < list.size(); i++) {
                 NbtCompound entry = list.getCompound(i);
                 BlockPos rel = new BlockPos(entry.getInt("x"), entry.getInt("y"), entry.getInt("z"));
