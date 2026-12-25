@@ -17,11 +17,11 @@ jobs:
           mkdir -p src/main/java/com/example/raketa/entity
           mkdir -p src/main/java/com/example/raketa/client/render
           mkdir -p src/main/resources
-          mv RaketaMod.java src/main/java/com/example/raketa/
-          mv DirtRocketEntity.java src/main/java/com/example/raketa/entity/
-          mv RaketaClient.java src/main/java/com/example/raketa/client/
-          mv DirtRocketEntityRenderer.java src/main/java/com/example/raketa/client/render/
-          mv fabric.mod.json src/main/resources/
+          [ -f RaketaMod.java ] && mv RaketaMod.java src/main/java/com/example/raketa/ || true
+          [ -f DirtRocketEntity.java ] && mv DirtRocketEntity.java src/main/java/com/example/raketa/entity/ || true
+          [ -f RaketaClient.java ] && mv RaketaClient.java src/main/java/com/example/raketa/client/ || true
+          [ -f DirtRocketEntityRenderer.java ] && mv DirtRocketEntityRenderer.java src/main/java/com/example/raketa/client/render/ || true
+          [ -f fabric.mod.json ] && mv fabric.mod.json src/main/resources/ || true
 
       - name: Set up Java 21
         uses: actions/setup-java@v4
@@ -35,7 +35,9 @@ jobs:
           gradle-version: '8.12'
 
       - name: Build mod JAR
-        run: gradle build
+        run: |
+          rm -rf .gradle/loom-cache ~/.gradle/caches/fabric-loom
+          gradle build --refresh-dependencies --stacktrace
 
       - name: Upload built JAR
         uses: actions/upload-artifact@v4
