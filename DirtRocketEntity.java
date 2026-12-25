@@ -54,7 +54,7 @@ public class DirtRocketEntity extends Entity {
         super.tick();
         this.noClip = true;
 
-        Vec3d pos = this.getPos();
+        Vec3d pos = new Vec3d(this.getX(), this.getY(), this.getZ());
         double nextY = pos.y + ASCENT_SPEED;
         this.setPosition(pos.x, nextY, pos.z);
 
