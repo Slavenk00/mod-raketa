@@ -3,11 +3,9 @@ package com.example.raketa;
 import com.example.raketa.entity.DirtRocketEntity;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricEntityTypeBuilder;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.EntityDimensions;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
 import net.minecraft.item.Items;
@@ -115,13 +113,16 @@ public class RaketaMod implements ModInitializer {
             return false;
         }
 
-        // Проверяем наличие основания (минимум 2 блока на нижнем уровне) и вертикального ствола
-        long baseCount = blocks.stream().filter(p -> p.getY() == minY).count();
+        long baseCount = 0;
+        for (BlockPos pos : blocks) {
+            if (pos.getY() == minY) {
+                baseCount++;
+            }
+        }
         if (baseCount < 2) {
             return false;
         }
 
-        // Ищем хотя бы один столбик с 2+ блоками по оси X или Z на уровне minY (основание) и вертикальной частью
         for (BlockPos pos : blocks) {
             if (pos.getY() == minY) {
                 boolean hasVertical = blocks.contains(pos.up(1));
@@ -136,8 +137,16 @@ public class RaketaMod implements ModInitializer {
     }
 
     private static void launchStructure(ServerWorld world, Set<BlockPos> blocks) {
-        // Определяем опорную точку (центр основания)
-        int minY = blocks.stream().mapToInt(BlockPos::getY).min().orElse(0);
+        int minY = Integer.MAX_VALUE;
+        for (BlockPos pos : blocks) {
+            if (pos.getY() < minY) {
+                minY = pos.getY();
+            }
+        }
+        if (minY == Integer.MAX_VALUE) {
+            minY = 0;
+        }
+
         int sumX = 0, sumZ = 0, count = 0;
         for (BlockPos pos : blocks) {
             if (pos.getY() == minY) {
@@ -155,7 +164,6 @@ public class RaketaMod implements ModInitializer {
             world.setBlockState(pos, Blocks.AIR.getDefaultState(), Block.NOTIFY_ALL);
         }
 
-        // Звук и визуальный эффект взрыва ТНТ при старте (без урона и разрушений)
         double x = origin.getX() + 0.5;
         double y = origin.getY() + 0.5;
         double z = origin.getZ() + 0.5;
